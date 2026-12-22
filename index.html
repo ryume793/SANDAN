@@ -17,23 +17,23 @@
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:radial-gradient(120% 90% at 50% 0%,#2b2118 0%,var(--bg) 60%);color:var(--ink);
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
-  #app{max-width:560px;margin:0 auto;padding:6px 10px 8px;height:100svh;display:flex;flex-direction:column;overflow:hidden}
-  header{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px;flex:0 0 auto}
-  h1{font-size:23px;letter-spacing:.35em;margin:0;font-weight:800}
-  h1 small{display:block;font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:600;margin-top:2px}
-  .iconbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
-    padding:8px 11px;font-size:15px;cursor:pointer}
+  #app{max-width:560px;margin:0 auto;padding:5px 7px 6px;height:100svh;display:flex;flex-direction:column;overflow:hidden;gap:6px}
+  /* 上部は得点ピル＋音/ルールだけ（ゲーム名・説明文・あなた/CPU表記なし。盤を大きく） */
+  #topbar{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-height:38px}
+  .score{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:4px 13px 4px 8px}
+  .score.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px rgba(242,193,78,.25)}
+  .chip{width:17px;height:17px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.4);flex:0 0 auto}
+  .chip.red{background:linear-gradient(145deg,#b85538,#6e2a1a)}
+  .chip.light{background:linear-gradient(145deg,#f4dcA6,#b98f4c)}
+  .chip.black{background:linear-gradient(145deg,#4a3a2c,#17110c)}
+  .score .total{font-size:22px;font-weight:800;line-height:1}
+  .score .markn{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .score .markn b{color:var(--gold)}
+  #topbar .spacer{flex:1}
+  .iconbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}
   .iconbtn:active{transform:translateY(1px)}
-  #scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px;flex:0 0 auto}
-  .score{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px 10px;position:relative;overflow:hidden}
-  .score.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-  .score .who{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
-  .chip{width:15px;height:15px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.35)}
-  .chip.red{background:linear-gradient(145deg,#cf6242,#7c2a1a)}
-  .chip.light{background:linear-gradient(145deg,#f2d18e,#a87c34)}
-  .score .total{font-size:24px;font-weight:800;line-height:1.05}
-  .score .total small{font-size:12px;color:var(--muted);font-weight:600}
-  .score .detail{font-size:11px;color:var(--muted);line-height:1.45}.score .detail span{white-space:nowrap}
   #stage{position:relative;flex:1 1 auto;min-height:150px;background:linear-gradient(180deg,#201913,#191410);border:1px solid var(--line);
     border-radius:18px;overflow:hidden}
   canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -41,34 +41,46 @@
   html,body{overscroll-behavior:none}
   canvas{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,14,9,.88);
-    border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;
-    font-weight:700;white-space:normal;text-align:center;width:max-content;line-height:1.35;opacity:0;transition:opacity .25s;pointer-events:none;max-width:94%}
+    border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:7px 10px;font-size:13px;
+    font-weight:700;white-space:normal;text-align:center;width:max-content;line-height:1.35;opacity:0;transition:opacity .25s;pointer-events:none;max-width:min(94%,calc(100% - 112px))}
   #banner.show{opacity:1}
-  #rotatebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0;flex:0 0 auto}
-  #rotatebar .hint{font-size:11.5px;color:var(--muted);text-align:center;flex:1}
-  .rotbtn{flex:0 0 auto;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
-    border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer;min-height:44px}
-  .group{margin-top:6px;flex:0 0 auto}
-  .group .label{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:0 2px 5px;font-weight:700}
-  .row{display:flex;gap:8px}
+  /* 回転ボタンは盤の隅に重ねる（縦を盤に回す） */
+  .rotbtn{position:absolute;top:9px;z-index:3;width:46px;height:46px;border-radius:999px;
+    background:rgba(36,28,22,.82);color:var(--ink);border:1px solid var(--line);
+    font-size:19px;cursor:pointer;backdrop-filter:blur(2px)}
+  #rotl{left:9px} #rotr{right:9px}
+  .rotbtn:active{transform:translateY(1px)}
+  .group{flex:0 0 auto}
+  .row{display:flex;gap:7px}
   .row button{flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:13px;
-    padding:7px 4px;font-size:15px;min-height:44px;font-weight:700;cursor:pointer;line-height:1.25}
-  .row button small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+    padding:5px 4px;font-size:15px;min-height:44px;font-weight:700;cursor:pointer;line-height:1.2}
+  /* ピラー選択＝両者の残り表示を兼ねる：赤チップ×n／白木チップ×n（手番側を大きく金色に） */
+  #pieces button{height:58px;padding:4px 2px 5px}
+  .plen{display:block;font-size:17px;font-weight:800;letter-spacing:.06em}
+  .pinv{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;font-size:15px}
+  .pinv .chip{width:14px;height:14px;border-radius:4px}
+  .pinv b{font-size:16px;min-width:15px;text-align:left;color:var(--muted)}
+  .pinv b.turn{color:var(--gold);font-size:19px}
+  .pinv .sep{color:#6d5b43;font-size:12px}
+  .pinv .oneinfo{font-size:13px;color:var(--muted);font-weight:700}
   .row button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:#24352b}
   .row button:disabled{opacity:.35;cursor:default}
-  #candidatebar{display:flex;gap:6px;margin-top:8px;align-items:stretch;flex:0 0 auto}
+  #pieces button:disabled{opacity:.88;cursor:default}
+  #pieces button:disabled .plen{color:var(--muted)}
+  /* 候補バーの高さは固定（候補表示で盤の位置・寸法が跳ばない） */
+  #candidatebar{display:flex;gap:6px;align-items:stretch;flex:0 0 auto;height:52px}
   #candinfo{flex:1;background:var(--panel);border:1px dashed var(--line);border-radius:13px;
-    padding:7px 9px;font-size:13px;display:flex;align-items:center;min-height:50px;line-height:1.35}
+    padding:7px 9px;font-size:13px;display:flex;align-items:center;line-height:1.35;overflow:hidden}
   .navbtn{flex:0 0 42px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
     border-radius:13px;font-size:18px;cursor:pointer}
   .navbtn:disabled{opacity:.35}
   #place{flex:0 0 84px;background:linear-gradient(180deg,#3f9d74,#2c7a57);color:#fff;border:none;
     border-radius:13px;font-size:18px;font-weight:800;cursor:pointer;letter-spacing:.1em}
   #place:disabled{opacity:.35}
-  #tools{display:flex;gap:8px;margin-top:8px;flex:0 0 auto}
+  #tools{display:flex;gap:7px;flex:0 0 auto}
   #tools button{flex:1;background:none;color:var(--muted);border:1px solid var(--line);border-radius:11px;
-    padding:8px 2px;font-size:13px;cursor:pointer;min-height:40px}
-  footer{text-align:center;color:#8a795f;font-size:11px;margin-top:6px;line-height:1.5;flex:0 0 auto}
+    padding:8px 2px;font-size:13px;cursor:pointer;min-height:40px;white-space:nowrap}
+  footer{text-align:center;color:#8a795f;font-size:10.5px;line-height:1.3;flex:0 0 auto}
   footer a{color:#a68f68}
   /* overlays */
   .overlay{position:fixed;inset:0;background:rgba(12,9,6,.82);display:flex;align-items:center;justify-content:center;
@@ -96,42 +108,44 @@
   #result .big{text-align:center;font-size:26px;font-weight:800;margin:8px 0;line-height:1.5}
   #result .breakdown{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.9;white-space:pre-line}
 
-  @media (max-height:640px){
-    h1{font-size:19px} h1 small{display:none} footer{display:none}
-    .score{padding:3px 8px} .score .total{font-size:18px}
-    .score .detail{font-size:10px;line-height:1.3}
-    .group{margin-top:4px} .group .label{display:none}
-    .row button{min-height:38px;padding:5px 2px;font-size:14px}
-    .row button small{display:inline;margin-left:3px;font-size:10px}
-    .rotbtn{min-height:38px;padding:5px 12px}
-    #candidatebar{margin-top:5px} #candinfo{min-height:42px}
-    #tools{margin-top:5px} #tools button{min-height:36px;padding:5px 2px}
-    #stage{min-height:110px}
+  @media (max-height:700px){
+    footer{display:none}
+    #topbar{min-height:34px} .iconbtn{width:34px;height:34px}
+    .score .total{font-size:19px}
+    #pieces button{height:52px} .plen{font-size:15px}
+    .row button{min-height:40px}
+    #candidatebar{height:48px}
+    #tools button{min-height:36px;padding:5px 2px}
+    .rotbtn{width:42px;height:42px}
   }
   @media (max-width:360px){
     .navbtn{flex-basis:38px} #place{flex-basis:72px;font-size:16px}
-    #candinfo{font-size:12px} .score .detail{font-size:10px}
-    #rotatebar .hint{font-size:10.5px}
+    #candinfo{font-size:12px}
+    .pinv{gap:3px} .pinv b{min-width:12px;font-size:14px} .pinv b.turn{font-size:17px}
   }
-  @media (orientation:portrait) and (max-height:540px){
-    /* very short portrait (e.g. 320x480): keep every control on screen */
-    #stage{min-height:84px} .score .detail{display:none}
-    .row button{min-height:34px} #candinfo{min-height:38px}
-    #tools button{min-height:32px} .rotbtn{min-height:34px}
+  @media (orientation:portrait) and (max-height:600px){
+    /* 320x568級: 全部1画面、盤を優先 */
+    #app{gap:5px;padding:4px 6px 5px}
+    #stage{min-height:0}
+    #pieces button{height:48px;padding:3px 2px}
+    .plen{font-size:14px} .pinv{margin-top:1px}
+    .row button{min-height:36px;font-size:14px}
+    #candidatebar{height:56px} #candinfo{padding:5px 8px;line-height:1.3} .navbtn{flex-basis:36px}
+    #tools button{min-height:33px;font-size:12px}
+    .rotbtn{width:40px;height:40px;font-size:17px}
   }
   @media (orientation:landscape) and (max-height:500px){
-    #app{max-width:none;display:grid;grid-template-columns:1fr 300px;grid-template-rows:auto auto 1fr auto auto;column-gap:10px}
-    header{grid-column:1/3} #scores{grid-column:2} #stage{grid-column:1;grid-row:2/6;min-height:0}
-    #rotatebar{grid-column:2} .group{grid-column:2} #candidatebar{grid-column:2}
-    #tools{grid-column:2} footer{display:none} h1 small{display:none}
-    h1{font-size:18px} .score{padding:3px 8px} .score .total{font-size:17px}
-    .score .detail{display:none} .group{margin-top:4px} .group .label{display:none}
-    .row button{min-height:36px;padding:3px 2px;font-size:13.5px}
-    .row button small{display:block;margin-left:0;font-size:9px}
-    .rotbtn{min-height:36px;padding:4px 10px} #rotatebar .hint{display:none}
-    #candidatebar{margin-top:5px} #candinfo{min-height:40px;font-size:12px}
-    #tools{margin-top:5px} #tools button{min-height:34px;padding:4px 2px;font-size:12px}
-    #scores{margin-bottom:2px}
+    #app{max-width:none;display:grid;grid-template-columns:1fr 292px;
+      grid-template-rows:auto auto auto auto 1fr auto;column-gap:9px;row-gap:6px}
+    #stage{grid-column:1;grid-row:1/7;min-height:0}
+    #topbar{grid-column:2} #pieceswrap{grid-column:2} #orientwrap{grid-column:2}
+    #candidatebar{grid-column:2;height:60px} #tools{grid-column:2;align-self:end}
+    footer{display:none}
+    #pieces button{height:56px}
+    .row button{min-height:38px;font-size:14px}
+    #candinfo{font-size:12px;padding:5px 7px;line-height:1.3}
+    .navbtn{flex-basis:34px} #place{flex-basis:68px}
+    #tools button{min-height:36px;padding:4px 2px;font-size:12.5px}
   }
   /* ===== title screen: A 真鍮プレート (design-title-icon/SPEC.md) ===== */
   .titleov{padding:0;background:#171310}
@@ -205,53 +219,34 @@
 </head>
 <body>
 <div id="app">
-  <header>
-    <h1>SANDAN<small>三段目の面積を競う木のピラー対戦</small></h1>
-    <div>
-      <button class="iconbtn" id="soundbtn" title="音 ON/OFF">🔊</button>
-      <button class="iconbtn" id="rulesbtn" title="ルール">？</button>
-    </div>
-  </header>
-
-  <div id="scores">
-    <div class="score" id="score0">
-      <div class="who"><span class="chip red"></span><span id="name0">赤</span></div>
-      <div class="total"><span id="total0">0</span> <small>点（見込み）</small></div>
-      <div class="detail" id="detail0"></div>
-    </div>
-    <div class="score" id="score1">
-      <div class="who"><span class="chip light"></span><span id="name1">白木</span></div>
-      <div class="total"><span id="total1">0</span> <small>点（見込み）</small></div>
-      <div class="detail" id="detail1"></div>
-    </div>
+  <div id="topbar">
+    <div class="score" id="score0"><span class="chip red"></span><span class="total" id="total0">0</span><span class="markn" id="mark0"></span></div>
+    <div class="score" id="score1"><span class="chip light"></span><span class="total" id="total1">0</span><span class="markn" id="mark1"></span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="soundbtn" title="音 ON/OFF">🔊</button>
+    <button class="iconbtn" id="rulesbtn" title="ルール">？</button>
   </div>
 
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="banner"></div>
+    <button class="rotbtn" id="rotl" title="左へ90°回転">⟲</button>
+    <button class="rotbtn" id="rotr" title="右へ90°回転">⟳</button>
   </div>
 
-  <div id="rotatebar">
-    <button class="rotbtn" id="rotl">⟲ 90°</button>
-    <div class="hint">盤をドラッグで回転<br>マスをタップで置き方候補</div>
-    <button class="rotbtn" id="rotr">90° ⟳</button>
-  </div>
-
-  <div class="group">
-    <p class="label">ピラーをえらぶ</p>
+  <div class="group" id="pieceswrap">
     <div class="row" id="pieces">
-      <button data-len="2">２ピラー<small id="inv2"></small></button>
-      <button data-len="3">３ピラー<small id="inv3"></small></button>
-      <button data-len="1">１ピラー<small id="inv1"></small></button>
+      <button data-len="2"><span class="plen">２ピラー</span><span class="pinv"><span class="chip red"></span><b id="inv2-0"></b><span class="sep">/</span><span class="chip light"></span><b id="inv2-1"></b></span></button>
+      <button data-len="3"><span class="plen">３ピラー</span><span class="pinv"><span class="chip red"></span><b id="inv3-0"></b><span class="sep">/</span><span class="chip light"></span><b id="inv3-1"></b></span></button>
+      <button data-len="1"><span class="plen">１ピラー</span><span class="pinv" id="inv1"></span></button>
     </div>
   </div>
 
-  <div class="group">
-    <p class="label">向き</p>
+  <div class="group" id="orientwrap">
     <div class="row" id="orients">
-      <button data-axis="v">立てる<small>縦に積む</small></button>
-      <button data-axis="x">横 ―<small>左右方向</small></button>
-      <button data-axis="y">横 ｜<small>前後方向</small></button>
+      <button data-axis="v">立てる</button>
+      <button data-axis="x">横 ―</button>
+      <button data-axis="y">横 ｜</button>
     </div>
   </div>
 
@@ -264,11 +259,11 @@
 
   <div id="tools">
     <button id="undo">↩ 待った</button>
-    <button id="autorot">手番で回転：OFF</button>
+    <button id="autorot">手番回転：OFF</button>
     <button id="menu">メニュー</button>
   </div>
 
-  <footer>ryuichi umeda<br><a href="https://muse.ai" target="_blank" rel="noopener">made with Muse</a></footer>
+  <footer>ryuichi umeda ・ <a href="https://muse.ai" target="_blank" rel="noopener">made with Muse</a></footer>
 </div>
 
 <div class="overlay titleov" id="menuov">
@@ -319,7 +314,7 @@
       <p><b>重心のせ</b>：３ピラーは真ん中だけを支えにして置くこともできますが、その支柱は自分のピラーでなければなりません（真ん中が相手のピラーだと置けません）。真ん中が自分の支柱なら、両端が相手のピラーの上に乗る形でも置けます。</p>
       <p>先手の１手目は、内側４マスに２ピラーを立てることはできません。</p>
       <h3>▼ マーキングポイント</h3>
-      <p>２ピラーと１ピラーの木口には印（×）があります。３段目にある印が上から見て多い人に<b>＋２点</b>が加算されます。</p>
+      <p>２ピラーと１ピラーの木口（上面）には十字の切れ込みがあります。３段目で上から見える切れ込みが多い人に<b>＋２点</b>が加算されます。</p>
       <h3>▼ 終了</h3>
       <p>どちらも置けなくなったら終了です。片方だけ置ける場合は、置けない人がパスして、置ける人が続けます。</p>
       <h3>▼ 操作</h3>
@@ -740,7 +735,7 @@ function stopSe() {
   try { oldVerb.output.disconnect(); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { stopBgm(0.08); stopSe(); }    // 背景化は速めに止める
+  if (document.hidden) { stopBgm(0.08); stopSe(); draw(); }  // 背景化は速めに止め、明滅も静止画に戻す
   else if (soundOn && bgmAllowed) ensureAudio();
 });
 document.addEventListener('pointerdown', () => { if (soundOn) ensureAudio(); }, true);
@@ -978,10 +973,13 @@ function project(x,y,z){
   const c=Math.cos(yaw), s=Math.sin(yaw);
   const rx = X*c - Y*s;
   const ry = X*s + Y*c;              // larger = nearer viewer
-  const scale = Math.min(W/6.4, H/6.9);
+  // Fit the whole silhouette (bevelled slab diag. 6.85 wide, tower top
+  // to slab bottom 6.71 tall) so the board fills the stage and its size
+  // never depends on game state.
+  const scale = Math.min(W/6.95, H/6.72);
   return {
     sx: W/2 + rx*scale,
-    sy: H*0.66 + (ry*PITCH - z)*scale,
+    sy: H/2 + (ry*PITCH - z + 1.18)*scale,
     depth: ry, scale
   };
 }
@@ -1045,11 +1043,13 @@ const WOOD_TEX_SIZE = 192; // 駒1セルは画面上57px前後(DPR2で114px)。1
 /* オイルフィニッシュ（2026-12-22 梅田さん指示「質感をもっとオイルフィニッシュのツヤ感を」）:
    乾いた白木ではなく、オイルが染みて色が沈み・彩度が上がった木。地色を一段濃く深くし、
    艶帯（下記 sheen / shadeFace）を太く強くして上面・側面に反射感を出す。 */
+/* 色は実物写真準拠（2026-12-22）: 赤茶（深い赤褐色）／白木（淡いオーク）／
+   黒檀（ほぼ黒茶）／盤（明るい蜂蜜色の木）。オイルフィニッシュの艶は維持。 */
 const WOOD_MAT = [
-  { name:'red',   light:[224,120, 80], base:[170, 64, 40], dark:[114, 36, 24], streak:[ 86, 24, 16], pore:[ 70, 20, 13] },
-  { name:'light', light:[248,222,158], base:[230,186,110], dark:[188,136, 68], streak:[158,106, 46], pore:[138, 90, 38] },
-  { name:'ebony', light:[106, 86, 64], base:[ 68, 53, 40], dark:[ 39, 30, 23], streak:[ 25, 19, 14], pore:[ 17, 13, 10] },
-  { name:'board', light:[232,188,112], base:[202,150, 82], dark:[154,106, 52], streak:[128, 84, 38], pore:[110, 70, 32] },
+  { name:'red',   light:[200,108, 68], base:[148, 64, 40], dark:[ 98, 38, 26], streak:[ 72, 26, 17], pore:[ 58, 20, 13] },
+  { name:'light', light:[250,228,172], base:[224,186,120], dark:[180,136, 78], streak:[150,108, 54], pore:[128, 90, 44] },
+  { name:'ebony', light:[ 92, 74, 56], base:[ 54, 42, 32], dark:[ 29, 22, 17], streak:[ 19, 14, 10], pore:[ 13, 10,  8] },
+  { name:'board', light:[248,218,154], base:[228,188,110], dark:[188,142, 76], streak:[156,112, 56], pore:[132, 92, 46] },
   { name:'table', light:[ 78, 58, 40], base:[ 54, 40, 28], dark:[ 35, 25, 17], streak:[ 24, 17, 11], pore:[ 18, 13,  9] },
 ];
 
@@ -1164,42 +1164,32 @@ function bakeBoardTop(size, sideA){
   sideA = sideA || bakeSideGrain(WOOD_MAT[3], 7101, WOOD_TEX_SIZE);
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const c = cv.getContext('2d');
-  const span = 4.7, org = -0.35;
+  // テクスチャは盤座標 -0.14..4.14（マス＋細い平縁）に対応。
+  // その外側の斜め面取りはジオメトリで描く（draw() の bevel）。
+  // 木目は市松にしない（梅田さん指示）: 盤全体で一方向に通す。
+  const span = 4.28, org = -0.14;
   const B = w => (w-org)/span*size;         // 盤座標 → テクスチャpx
-  // リム（枠）: 一段濃く、木目は横方向
+  // 盤全体に一方向の木目（マスで向き・明暗を交互にしない）
   c.drawImage(sideA, 0, 0, size, size);
-  c.fillStyle = 'rgba(84,50,20,0.28)'; c.fillRect(0,0,size,size);
-  // マス
-  for(let y=0;y<4;y++) for(let x=0;x<4;x++){
-    const x0=B(x), y0=B(y), w=B(x+1)-x0;
-    c.save();
-    c.beginPath(); c.rect(x0,y0,w,w); c.clip();
-    // 寄木: (x+y) 偶数は縦目、奇数は横目。切り取り位置もマスごとにずらす
-    const off = ((x*7+y*13)%5)*27;
-    if((x+y)%2===0) c.drawImage(sideA, off, 0, 135, WOOD_TEX_SIZE, x0, y0, w, w);
-    else { c.translate(x0+w/2,y0+w/2); c.rotate(Math.PI/2);
-           c.drawImage(sideA, off, 0, 135, WOOD_TEX_SIZE, -w/2, -w/2, w, w); }
-    c.restore();
-    c.fillStyle = (x+y)%2 ? 'rgba(70,40,14,0.055)' : 'rgba(255,240,205,0.045)';
-    c.fillRect(x0,y0,w,w);
-  }
+  // 平縁だけわずかに濃くしてマス面と分ける
+  c.fillStyle = 'rgba(96,60,22,0.16)';
+  c.fillRect(0,0,size,B(0)); c.fillRect(0,B(4),size,size-B(4));
+  c.fillRect(0,0,B(0),size); c.fillRect(B(4),0,size-B(4),size);
   // 溝: マス境界に濃線、その内側に明線（彫り込みの陰影）
   for(let i=0;i<=4;i++){
     const p = B(i);
-    c.fillStyle='rgba(66,38,14,0.85)';
-    c.fillRect(p-1.6, B(0), 3.2, B(4)-B(0));
-    c.fillRect(B(0), p-1.6, B(4)-B(0), 3.2);
-    c.fillStyle='rgba(255,238,200,0.40)';
-    c.fillRect(p+1.6, B(0), 1.4, B(4)-B(0));
-    c.fillRect(B(0), p+1.6, B(4)-B(0), 1.4);
+    c.fillStyle='rgba(84,50,18,0.88)';
+    c.fillRect(p-1.8, B(0), 3.6, B(4)-B(0));
+    c.fillRect(B(0), p-1.8, B(4)-B(0), 3.6);
+    c.fillStyle='rgba(255,240,205,0.45)';
+    c.fillRect(p+1.8, B(0), 1.5, B(4)-B(0));
+    c.fillRect(B(0), p+1.8, B(4)-B(0), 1.5);
   }
-  // リム内側の面取り影と外周の締め
-  c.strokeStyle='rgba(52,30,10,0.55)'; c.lineWidth=5;
-  c.strokeRect(B(0)-4, B(0)-4, B(4)-B(0)+8, B(4)-B(0)+8);
-  c.strokeStyle='rgba(255,238,200,0.20)'; c.lineWidth=2;
-  c.strokeRect(B(0)-8, B(0)-8, B(4)-B(0)+16, B(4)-B(0)+16);
-  c.strokeStyle='rgba(40,22,8,0.8)'; c.lineWidth=4;
+  // 平縁の外周（面取りとの境の稜線）
+  c.strokeStyle='rgba(70,42,14,0.65)'; c.lineWidth=4;
   c.strokeRect(2,2,size-4,size-4);
+  c.strokeStyle='rgba(255,240,205,0.28)'; c.lineWidth=2;
+  c.strokeRect(B(0)-5, B(0)-5, B(4)-B(0)+10, B(4)-B(0)+10);
   return cv;
 }
 
@@ -1300,6 +1290,77 @@ function aoBottom(pts){
   polyPath(pts); ctx.fillStyle=g; ctx.fill();
 }
 
+/* ---------- 木口の十字切れ込み（実物写真準拠） ----------
+   上面に彫り込まれた十字の溝。線は盤座標の軸（マスの辺と平行）に沿って
+   引くので、盤回転に完全追従し、浮いたり動いて見えたりしない。
+   pts は上面4頂点 [(x,y),(x+1,y),(x+1,y+1),(x,y+1)] の投影。 */
+function grooveSegs(pts){
+  const cx=pts.reduce((a,p)=>a+p.sx,0)/4, cy=pts.reduce((a,p)=>a+p.sy,0)/4;
+  const ux=(pts[1].sx-pts[0].sx)/2, uy=(pts[1].sy-pts[0].sy)/2;   // x軸方向 半マス
+  const vx=(pts[3].sx-pts[0].sx)/2, vy=(pts[3].sy-pts[0].sy)/2;   // y軸方向 半マス
+  const k=0.74;  // 溝の長さ（マス幅比。写真では縁近くまで届く）
+  return [
+    [cx-ux*k, cy-uy*k, cx+ux*k, cy+uy*k],
+    [cx-vx*k, cy-vy*k, cx+vx*k, cy+vy*k],
+  ];
+}
+function grooveWidth(pts){
+  const fw=Math.max(...pts.map(p=>p.sx))-Math.min(...pts.map(p=>p.sx));
+  return Math.max(1.9, fw*0.042);
+}
+function drawGroove(pts){
+  const w=grooveWidth(pts), segs=grooveSegs(pts);
+  ctx.lineCap='butt';
+  // 溝の影（彫り込み本体）
+  ctx.strokeStyle='rgba(40,22,9,0.82)'; ctx.lineWidth=w;
+  for(const [x1,y1,x2,y2] of segs){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+  // 溝の底（さらに濃い芯）
+  ctx.strokeStyle='rgba(20,10,4,0.65)'; ctx.lineWidth=w*0.42;
+  for(const [x1,y1,x2,y2] of segs){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+  // 溝の縁の受光（下側の稜だけ明るく＝彫れている立体感）
+  ctx.strokeStyle='rgba(255,242,214,0.42)'; ctx.lineWidth=Math.max(1,w*0.28);
+  for(const [x1,y1,x2,y2] of segs){
+    ctx.beginPath(); ctx.moveTo(x1,y1+w*0.62); ctx.lineTo(x2,y2+w*0.62); ctx.stroke();
+  }
+}
+/* 蛍の明滅: 溝の底から暖かい光がじわっと滲む。alpha 0..1。
+   shadowBlur は使わず太い半透明線の重ね描き（安い）。 */
+function drawGrooveGlow(pts, alpha){
+  if(alpha<=0.01) return;
+  const w=grooveWidth(pts), segs=grooveSegs(pts);
+  ctx.lineCap='round';
+  ctx.strokeStyle=`rgba(255,196,96,${(alpha*0.13).toFixed(3)})`; ctx.lineWidth=w*2.6;
+  for(const [x1,y1,x2,y2] of segs){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+  ctx.strokeStyle=`rgba(255,220,150,${(alpha*0.44).toFixed(3)})`; ctx.lineWidth=w*0.7;
+  for(const [x1,y1,x2,y2] of segs){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+}
+/* 明滅の位相: BGM（BPM76）の拍に同期し、4拍＝1小節で1周期。
+   音OFF・対局外・prefers-reduced-motion では 0（静止）。 */
+const REDUCED_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+if(REDUCED_MQ && REDUCED_MQ.addEventListener)
+  REDUCED_MQ.addEventListener('change', ()=>draw());   // 設定変更で光が凍結しない
+let glowSuppressed = false;   // 静止画キャッシュ作成中は光を焼き込まない
+function glowActive(){
+  return started && !gameOver && soundOn && bgmAllowed &&
+    !(REDUCED_MQ && REDUCED_MQ.matches) && !document.hidden;
+}
+function glowLevel(){
+  if(glowSuppressed || !glowActive()) return 0;
+  let beats;
+  if(AC && bgmTimer){
+    // スケジューラの現在位置から拍数を逆算。bgmStep は次に鳴る8分音符で、
+    // その開始拍はスウィング分ずれる（裏拍は swing 拍目）。均等割りにすると
+    // ステップ切替ごとに位相が±0.12拍跳んで明滅がカクつく。
+    const nextBeat = bgmBar*4 + Math.floor(bgmStep/2) + (bgmStep%2 ? JAZZ.swing : 0);
+    beats = nextBeat - (bgmNextTime - AC.currentTime)/BEAT;
+  }else{
+    beats = performance.now()/1000/BEAT;
+  }
+  const ph = ((beats % 4) + 4) % 4 / 4;          // 4拍で1周期
+  const g = 0.5 - 0.5*Math.cos(ph*Math.PI*2);    // じわっと点いて、じわっと消える
+  return Math.pow(g, 1.7);                        // 暗い時間を長めに（蛍らしく）
+}
+
 /* ---------- 駒1セルの描画（現行 drawCube の差し替え） ----------
    opts.pillar = {axis:'v'|'x'|'y', len, i, seed} を渡すと
    ・木目が駒の長手方向に連続する
@@ -1389,22 +1450,9 @@ function drawCube(x,y,z,owner,opts){
       polyPath(pts); ctx.strokeStyle='#f2c14e'; ctx.lineWidth=2.2; ctx.stroke();
     }
     if(f.kind==='top' && opts.mark){
-      // 焼印風の×: 濃茶の下地＋生成りの芯。赤でも白木でも読める。
-      // 盤座標の対角線は画面では＋に見えるため、画面上で×と読める角度で描く
-      // （現行描画も＋状。実物の印の見え方より読みやすさを優先した判断点）。
-      const cx=pts.reduce((a,p)=>a+p.sx,0)/4, cy=pts.reduce((a,p)=>a+p.sy,0)/4;
-      const fw=Math.max(...pts.map(p=>p.sx))-Math.min(...pts.map(p=>p.sx));
-      const ax=fw*0.26, ay=fw*0.15;
-      ctx.lineCap='round';
-      for(const [w,col] of [[4.2,'rgba(43,20,8,0.72)'],[2.1, opts.isOne?'#f2c14e':'rgba(255,243,214,0.96)']]){
-        ctx.strokeStyle=col; ctx.lineWidth=w;
-        for(const sgn of [1,-1]){
-          ctx.beginPath();
-          ctx.moveTo(cx-ax, cy-sgn*ay);
-          ctx.lineTo(cx+ax, cy+sgn*ay);
-          ctx.stroke();
-        }
-      }
+      drawGroove(pts);
+      const gl=glowLevel();
+      if(gl>0) drawGrooveGlow(pts, gl);
     }
   }}));
 }
@@ -1414,17 +1462,48 @@ function drawSlabSideWood(pts){
   bakeWoodTextures();
   const tex = WOOD_TEX[3].side[0];
   ctx.save(); polyPath(pts); ctx.clip();
+  ctx.fillStyle='#cfa96a'; ctx.fillRect(0,0,W,H);   // 面取り角の未カバー部対策
   // 長手（横方向）に木目。pts: 0,1=下辺 2,3=上辺
-  drawTexQuad(tex, pts[3], pts[0], pts[2], {x:0,y:30,w:WOOD_TEX_SIZE,h:90});
-  ctx.fillStyle='rgba(46,24,8,0.24)'; polyPath(pts); ctx.fill();
+  drawTexQuad(tex, pts[3], pts[0], pts[2], {x:26,y:30,w:WOOD_TEX_SIZE-52,h:90});
+  ctx.fillStyle='rgba(46,24,8,0.10)'; polyPath(pts); ctx.fill();
   const g=ctx.createLinearGradient(0,Math.min(pts[2].sy,pts[3].sy),0,Math.max(pts[0].sy,pts[1].sy));
-  g.addColorStop(0,'rgba(255,242,212,0.34)');
-  g.addColorStop(0.22,'rgba(255,242,212,0.08)');
-  g.addColorStop(0.55,'rgba(255,242,212,0)');
-  g.addColorStop(1,'rgba(16,8,2,0.44)');
+  g.addColorStop(0,'rgba(255,242,212,0.30)');
+  g.addColorStop(0.35,'rgba(255,242,212,0.04)');
+  g.addColorStop(1,'rgba(30,16,5,0.26)');
   polyPath(pts); ctx.fillStyle=g; ctx.fill();
   ctx.restore();
   polyPath(pts); ctx.strokeStyle='rgba(38,20,9,0.65)'; ctx.lineWidth=1; ctx.stroke();
+}
+/* 盤の面取り（写真準拠）: マスの外側が斜めに落ちる面。
+   pts: 0,1=上辺（平縁側） 2,3=下辺（外側）。edgeN は外向き法線。 */
+function drawBevelWood(pts, edgeN){
+  bakeWoodTextures();
+  const tex = WOOD_TEX[3].side[0];
+  ctx.save(); polyPath(pts); ctx.clip();
+  ctx.fillStyle='#dcb878'; ctx.fillRect(0,0,W,H);   // 面取り角の未カバー部対策
+  drawTexQuad(tex, pts[0], pts[1], pts[3], {x:26,y:20,w:WOOD_TEX_SIZE-52,h:70});
+  // 光源は左上: 左・奥向きの面は明るく、手前右は沈む
+  const s=Math.sin(yaw), c=Math.cos(yaw);
+  const nxView = edgeN[0]*c - edgeN[1]*s;
+  const bright = 0.98 - 0.34*nxView;
+  polyPath(pts);
+  ctx.fillStyle = bright>=1 ? `rgba(255,244,214,${((bright-1)*0.8).toFixed(3)})`
+                            : `rgba(40,20,6,${((1-bright)*0.55).toFixed(3)})`;
+  ctx.fill();
+  // 上稜の受光 → 下へ落ちる陰影（斜面らしさ）
+  const yTop=Math.min(pts[0].sy,pts[1].sy), yBot=Math.max(pts[2].sy,pts[3].sy);
+  const g=ctx.createLinearGradient(0,yTop,0,yBot);
+  g.addColorStop(0,'rgba(255,246,220,0.38)');
+  g.addColorStop(0.35,'rgba(255,246,220,0.05)');
+  g.addColorStop(1,'rgba(30,15,4,0.34)');
+  polyPath(pts); ctx.fillStyle=g; ctx.fill();
+  ctx.restore();
+  // 稜線: 上は明線、下は影線
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(255,246,220,0.55)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy); ctx.lineTo(pts[1].sx,pts[1].sy); ctx.stroke();
+  ctx.strokeStyle='rgba(38,20,9,0.6)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pts[3].sx,pts[3].sy); ctx.lineTo(pts[2].sx,pts[2].sy); ctx.stroke();
 }
 function drawBoardTopWood(rimPts, firstMove, innerCells){
   bakeWoodTextures();
@@ -1514,8 +1593,10 @@ function cubeFaces(x,y,z){
   return faces;
 }
 
+let sceneCache=null;   // 明滅用: 静止画を焼いて溝の光だけ重ねる（満盤でも軽い）
 function draw(){
   if(!W) return;
+  sceneCache=null;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
   // soft shadow
@@ -1534,20 +1615,26 @@ function draw(){
   const items=[]; // {depth, z, render}
   hitFaces=[];
 
-  // board slab: box from -0.35..4.35, z -0.38..0
-  const slab={x0:-0.35,y0:-0.35,x1:4.35,y1:4.35,z0:-0.38,z1:0};
-  const slabSides=[
-    {n:[1,0,0], pts:[[slab.x1,slab.y0,slab.z0],[slab.x1,slab.y1,slab.z0],[slab.x1,slab.y1,slab.z1],[slab.x1,slab.y0,slab.z1]]},
-    {n:[-1,0,0],pts:[[slab.x0,slab.y1,slab.z0],[slab.x0,slab.y0,slab.z0],[slab.x0,slab.y0,slab.z1],[slab.x0,slab.y1,slab.z1]]},
-    {n:[0,1,0], pts:[[slab.x1,slab.y1,slab.z0],[slab.x0,slab.y1,slab.z0],[slab.x0,slab.y1,slab.z1],[slab.x1,slab.y1,slab.z1]]},
-    {n:[0,-1,0],pts:[[slab.x0,slab.y0,slab.z0],[slab.x1,slab.y0,slab.z0],[slab.x1,slab.y0,slab.z1],[slab.x0,slab.y0,slab.z1]]},
-  ];
+  // 盤（写真準拠）: マス0..4 ＋細い平縁(-0.14..4.14, z=0)
+  //   → 斜め面取り（-0.44..4.44, z=-0.26へ落ちる）→ 短い側面(z=-0.48)
+  const R0=-0.14, R1=4.14, B0=-0.44, B1=4.44, BZ=-0.18, SZ=-0.34;
   const s=Math.sin(yaw), c=Math.cos(yaw);
-  for(const f of slabSides){
-    if(f.n[0]*s+f.n[1]*c<=0.02) continue;
-    const pts=facePoly(f.pts);
-    const depth=pts.reduce((a,p)=>a+p.depth,0)/4;
-    items.push({depth:depth-0.6, z:-1, render:()=>drawSlabSideWood(pts)});
+  const edges=[ // [外向き法線, 平縁の辺, 面取り外辺]
+    {n:[0,-1], top:[[R0,R0,0],[R1,R0,0]], bot:[[B0,B0,BZ],[B1,B0,BZ]]},
+    {n:[1, 0], top:[[R1,R0,0],[R1,R1,0]], bot:[[B1,B0,BZ],[B1,B1,BZ]]},
+    {n:[0, 1], top:[[R1,R1,0],[R0,R1,0]], bot:[[B1,B1,BZ],[B0,B1,BZ]]},
+    {n:[-1,0], top:[[R0,R1,0],[R0,R0,0]], bot:[[B0,B1,BZ],[B0,B0,BZ]]},
+  ];
+  for(const e of edges){
+    if(e.n[0]*s+e.n[1]*c<=0.02) continue;   // 裏側は描かない
+    const bevPts=facePoly([e.top[0],e.top[1],e.bot[1],e.bot[0]]);
+    const bevDepth=bevPts.reduce((a,p)=>a+p.depth,0)/4;
+    items.push({depth:bevDepth-0.6, z:-1, render:()=>drawBevelWood(bevPts, e.n)});
+    const sidePts=facePoly([
+      [e.bot[0][0],e.bot[0][1],SZ],[e.bot[1][0],e.bot[1][1],SZ],
+      e.bot[1],e.bot[0]]);
+    const sideDepth=sidePts.reduce((a,p)=>a+p.depth,0)/4;
+    items.push({depth:sideDepth-0.65, z:-1.1, render:()=>drawSlabSideWood(sidePts)});
   }
   // board top: rim + 4x4 cells as one wood-texture item.
   // Hit faces stay per cell (kind/z) so tap judgement is unchanged.
@@ -1559,7 +1646,7 @@ function draw(){
     if(x>=1&&x<=2&&y>=1&&y<=2) innerCellPts.push(pts);
     hitFaces.push({pts, x, y, z:0, depth:depth-0.5, kind:'board'});
   }
-  const rim=facePoly([[slab.x0,slab.y0,0],[slab.x1,slab.y0,0],[slab.x1,slab.y1,0],[slab.x0,slab.y1,0]]);
+  const rim=facePoly([[R0,R0,0],[R1,R0,0],[R1,R1,0],[R0,R1,0]]);
   items.push({depth:-10,z:-2,render:()=>drawBoardTopWood(rim, firstMove, innerCellPts)});
 
   // cast shadows of raised pillars onto the board
@@ -1634,7 +1721,38 @@ function draw(){
     for(const f of hitFaces) if(f.kind==='place'){ polyPath(f.pts); ctx.stroke(); }
   }
 }
-let lastPulseDraw=0;
+let lastPulseDraw=0, lastGlowDraw=0;
+function drawGlowOverlay(){
+  // 静止画キャッシュを貼り、見えている木口の溝だけ光らせる
+  if(!sceneCache){
+    glowSuppressed=true; draw(); glowSuppressed=false;   // 光なしの静止画を焼く
+    sceneCache=document.createElement('canvas');
+    sceneCache.width=cv.width; sceneCache.height=cv.height;
+    sceneCache.getContext('2d').drawImage(cv,0,0);
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);   // 消さずに重ねると半透明の影が蓄積して濃くなる
+  ctx.drawImage(sceneCache,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const gl=glowLevel();
+  if(gl<=0) return;
+  for(let z=0;z<3;z++) for(let y=0;y<4;y++) for(let x=0;x<4;x++){
+    if(!state.marks[SANDAN.idx(x,y,z)] || !state.board[SANDAN.idx(x,y,z)]) continue;
+    if(z<2 && state.board[SANDAN.idx(x,y,z+1)]) continue;  // 上に乗っている＝見えない
+    const pts=facePoly([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]]);
+    // 手前のピラーに隠れた溝は光らせない（重ね描きだと遮蔽物の上に浮いて見える）。
+    // 溝の標本点が手前面に入っていたら、その印は静止画の溝だけにする。
+    const depth=pts.reduce((a,p)=>a+p.depth,0)/4;
+    const samples=[];
+    for(const [x1,y1,x2,y2] of grooveSegs(pts))
+      for(const t of [0,0.25,0.5,0.75,1]) samples.push([x1+(x2-x1)*t, y1+(y2-y1)*t]);
+    const occluded=hitFaces.some(f=>
+      (f.kind==='side'||f.kind==='top') && !(f.x===x&&f.y===y) &&
+      paintAfter(f,{depth,z:z+1}) &&
+      samples.some(([sx,sy])=>pointInPoly(sx,sy,f.pts)));
+    if(!occluded) drawGrooveGlow(pts, gl);
+  }
+}
 function animate(){
   let drew=false;
   if(yawTarget!==null){
@@ -1650,17 +1768,18 @@ function animate(){
   // 1.76s pulse) so it does not cook the phone while the player thinks.
   if(candIndex>=0 && !drew){
     const now=performance.now();
-    if(now-lastPulseDraw>=33){ lastPulseDraw=now; draw(); }
+    if(now-lastPulseDraw>=33){ lastPulseDraw=now; draw(); drew=true; }
+  }
+  // 蛍の明滅: 約20fpsで溝だけ重ね描き（周期3.16秒には十分滑らか）
+  if(!drew && candIndex<0 && glowActive() && state.moveCount>0){
+    const now=performance.now();
+    if(now-lastGlowDraw>=50){ lastGlowDraw=now; drawGlowOverlay(); }
   }
   requestAnimationFrame(animate);
 }
 
 /* ---------- UI state ---------- */
-function playerName(p){
-  if(mode==='2p') return p===0?'赤':'白木';
-  return p===humanPlayer ? (p===0?'赤（あなた）':'白木（あなた）')
-                         : (p===0?'赤（CPU）':'白木（CPU）');
-}
+function playerName(p){ return p===0?'赤':'白木'; }  // 色だけで示す（あなた/CPU表記なし）
 function isHumanTurn(){
   if(gameOver) return false;
   if(mode==='2p') return true;
@@ -1675,21 +1794,22 @@ function banner(msg, ms){
 function refresh(){
   const sc=SANDAN.score(state);
   for(let p=0;p<2;p++){
-    $('name'+p).textContent=playerName(p);
     $('total'+p).textContent=sc.total[p];
-    $('detail'+p).innerHTML =
-      `<span>３段目 ${sc.area[p]}マス</span>` +
-      (state.opts.noMarking?'':`<span>／印×${sc.marks[p]}</span>` +
-        (sc.bonus[p]?`<span>／<b style="color:var(--gold)">マーキング＋2点</b></span>`:'')) +
-      `<br><span>残り ２ピラー${state.inv[p][2]}</span><span>・３ピラー${state.inv[p][3]}</span>` +
-      (state.oneUser===p?'<wbr><span>／１ピラー使用</span>':'');
+    $('mark'+p).innerHTML = state.opts.noMarking ? '' :
+      `印${sc.marks[p]}` + (sc.bonus[p]?' <b>+2</b>':'');
     $('score'+p).classList.toggle('turn', !gameOver && state.turn===p);
   }
   const p=state.turn;
-  $('inv2').textContent = `${state.inv[p][2]}本`;
-  $('inv3').textContent = `${state.inv[p][3]}本`;
-  $('inv1').textContent = state.oneAvailable ? '共通1つ' :
-    (state.opts.noOne ? 'なし' : '使用済み');
+  // 両者の残りをピラー選択ボタンの中に常時表示（手番側は金色で大きく）
+  for(const len of [2,3]) for(let q=0;q<2;q++){
+    const el=$('inv'+len+'-'+q);
+    el.textContent=state.inv[q][len];
+    el.classList.toggle('turn', !gameOver && state.turn===q);
+  }
+  $('inv1').innerHTML = state.oneAvailable
+    ? '<span class="chip black"></span><span class="oneinfo">共通 1つ</span>'
+    : state.opts.noOne ? '<span class="oneinfo">なし</span>'
+    : `<span class="chip ${state.oneUser===0?'red':'light'}"></span><span class="oneinfo">使用済み</span>`;
   document.querySelectorAll('#pieces button').forEach(b=>{
     const len=+b.dataset.len;
     b.classList.toggle('sel', len===selLen);
@@ -1707,11 +1827,11 @@ function refresh(){
     const c=candidates[candIndex];
     // single flex item so the text wraps as one block inside #candinfo
     $('candinfo').innerHTML = '<span>' + describe(c) +
-      (candidates.length>1 ? `<br><span style="color:var(--muted);font-size:12px">候補 ${candIndex+1}/${candidates.length}（タップか◀▶で切替）</span>`:'') + '</span>';
+      (candidates.length>1 ? `　<span style="color:var(--muted);font-size:12px;white-space:nowrap">候補${candIndex+1}/${candidates.length}</span>`:'') + '</span>';
   }else if(gameOver){
     $('candinfo').textContent='対局終了';
   }else if(!isHumanTurn()){
-    $('candinfo').textContent='CPUが考えています…';
+    $('candinfo').textContent='考え中…';
   }else{
     $('candinfo').textContent = `${playerName(state.turn)}の番：マスをタップ`;
   }
@@ -1727,9 +1847,9 @@ function describe(p){
     if(sup.includes(opp)) kind='（プット）';
     else if(p.len===3 && sup[1]===me && (sup[0]===0||sup[2]===0)) kind='（重心のせ）';
   }
-  if(p.len===1) return `１ピラーを${p.z+1}段目に置く`;
-  if(p.axis==='v') return `${p.len}ピラーを立てる<wbr><span style="white-space:nowrap">（${p.z+1}〜${p.z+p.len}段目）</span>`;
-  return `${p.len}ピラーを${p.z+1}段目に横置き${kind?'<wbr><span style="white-space:nowrap">'+kind+'</span>':''}`;
+  if(p.len===1) return `１ピラー${p.z+1}段目に置く`;
+  if(p.axis==='v') return `${p.len}ピラー立てる<wbr><span style="white-space:nowrap">（${p.z+1}〜${p.z+p.len}段目）</span>`;
+  return `${p.len}ピラー${p.z+1}段目横置き${kind?'<wbr><span style="white-space:nowrap">'+kind+'</span>':''}`;
 }
 function placementKeyOf(p){ return [p.len,p.axis,p.x,p.y,p.z].join(':'); }
 function setCandIndex(i){
@@ -1841,21 +1961,23 @@ function finishGame(){
   $('resultbig').textContent =
     w===-1 ? '引き分け！' : `${playerName(w)} の勝ち！`;
   let txt=`赤 ${sc.total[0]}点（３段目${sc.area[0]}マス＋マーキング${sc.bonus[0]}）\n`+
-          `白木 ${sc.total[1]}点（３段目${sc.area[1]}マス＋マーキング${sc.bonus[1]}）\n`+
-          (state.opts.noMarking?'':`印× 赤${sc.marks[0]} ／ 白木${sc.marks[1]}`);
+          `白木 ${sc.total[1]}点（３段目${sc.area[1]}マス＋マーキング${sc.bonus[1]}）`+
+          (state.opts.noMarking?'':`\n印 赤${sc.marks[0]} ／ 白木${sc.marks[1]}`);
   if(sc.total[0]===sc.total[1] && state.oneUser!==null)
     txt+=`\n同点のため、１ピラーを使った${playerName(state.oneUser)}の負けです`;
   $('resultdetail').textContent=txt;
   const g=gameGen;
   setTimeout(()=>{ if(g===gameGen && gameOver) $('result').classList.remove('hidden'); }, 700);
 }
-function newGame(){
+let gameOpts=null;   // 対局中のヴァリアント（メニューの保留変更を再戦に漏らさない）
+function newGame(fromMenu){
   gameGen++; clearFlow(); started=true; bgmAllowed=true; stopSe();
-  const opts={
+  const opts=(fromMenu || !gameOpts) ? {
     noOne:$('opt-noone').checked,
     noMarking:$('opt-nomark').checked,
     noFirstRestriction:$('opt-nofirst').checked
-  };
+  } : gameOpts;
+  gameOpts=opts;
   state=SANDAN.createState(opts);
   history=[]; lastPlacement=null; gameOver=false; busy=false;
   selLen=2; selAxis='v'; clearCandidates();
@@ -1863,7 +1985,7 @@ function newGame(){
   yawTarget=nearestAngle(humanPlayer===1 && mode!=='2p' ? Math.PI/4+Math.PI : Math.PI/4);
   refresh();
   if(state.moveCount===0 && !opts.noFirstRestriction)
-    banner('先手１手目：内側４マスは立てられません',3000);
+    banner('先手１手目：内側は立てられません',3000);
   scheduleAdvance(500);
   resetBgmPosition();
   if(soundOn) ensureAudio();
@@ -2041,10 +2163,10 @@ $('undo').onclick=()=>{
 };
 $('autorot').onclick=()=>{
   autoRotate=!autoRotate;
-  $('autorot').textContent='手番で回転：'+(autoRotate?'ON':'OFF');
+  $('autorot').textContent='手番回転：'+(autoRotate?'ON':'OFF');
   clickSnd();
 };
-function pauseFlow(){ gameGen++; clearFlow(); busy=false; bgmAllowed=false; stopBgm(); stopSe(); }
+function pauseFlow(){ gameGen++; clearFlow(); busy=false; bgmAllowed=false; stopBgm(); stopSe(); draw(); }
 function resumeFlow(){
   if(!started || gameOver) return;
   bgmAllowed=true; if(soundOn) ensureAudio();
@@ -2088,6 +2210,7 @@ $('soundbtn').onclick=()=>{
   $('soundbtn').textContent=soundOn?'🔊':'🔇';
   if(master) master.gain.value=soundOn?0.9:0;
   if(soundOn) ensureAudio(); else { stopBgm(); stopSe(); }
+  draw();   // 音OFFで明滅が光ったまま凍結しない
 };
 document.querySelectorAll('#modes button').forEach(b=>{
   b.onclick=()=>{
@@ -2102,9 +2225,9 @@ $('startbtn').onclick=()=>{
   cpuLevel=+$('cpulevel').value;
   $('menuov').classList.add('hidden');
   $('result').classList.add('hidden');
-  newGame(); clickSnd();
+  newGame(true); clickSnd();
 };
-$('againbtn').onclick=()=>{ $('result').classList.add('hidden'); newGame(); clickSnd(); };
+$('againbtn').onclick=()=>{ $('result').classList.add('hidden'); newGame(false); clickSnd(); };
 $('resultboard').onclick=()=>{ $('result').classList.add('hidden'); };
 $('resultmenu').onclick=()=>{
   stopSe();   // victory bell does not follow into the menu
@@ -2115,10 +2238,10 @@ $('resultmenu').onclick=()=>{
 
 /* ---------- title hero (design-title-icon/mock.html heroA, A案) ---------- */
 let titleUid=0;
-const TITLE_PAL={ // オイルフィニッシュに合わせて深く・濃く（本体 WOOD_MAT と同系統）
-  red:  {top:"#c65a3c",left:"#a83e28",right:"#7c2a1a",grain:"rgba(70,22,12,.42)",mark:"#f6e7c8"},
-  maple:{top:"#f2d18e",left:"#e0b264",right:"#a87c34",grain:"rgba(122,84,30,.44)",mark:"#5a3d16"},
-  black:{top:"#4a3828",left:"#33261a",right:"#1e150e",grain:"rgba(220,180,120,.26)",mark:"#f2c14e"}
+const TITLE_PAL={ // 実物写真の赤茶／白木／黒檀に合わせる（本体 WOOD_MAT と同系統）
+  red:  {top:"#b45a3c",left:"#94402a",right:"#6e2a1a",grain:"rgba(62,20,11,.42)",mark:"#f6e7c8"},
+  maple:{top:"#f4dcA6",left:"#e6c384",right:"#b98f4c",grain:"rgba(122,84,30,.40)",mark:"#5a3d16"},
+  black:{top:"#3c2f24",left:"#2a2018",right:"#17110c",grain:"rgba(220,180,120,.22)",mark:"#f2c14e"}
 };
 function titlePrism(cx,ty,w,h,pal,opts){
   opts=opts||{}; const hw=w/2, hh=w*0.29, id="tc"+(++titleUid);
@@ -2147,11 +2270,13 @@ function titlePrism(cx,ty,w,h,pal,opts){
   });
   let mark="";
   if(opts.mark){
-    const mx=cx,my=ty+hh,s=w*0.21;
-    mark=`<path d="M${mx-s},${my-s*0.62} L${mx+s},${my+s*0.62} M${mx+s},${my-s*0.62} L${mx-s},${my+s*0.62}"
-      stroke="rgba(30,18,8,.55)" stroke-width="${Math.max(2.4,w*0.075)}" stroke-linecap="round"/>
-      <path d="M${mx-s},${my-s*0.62} L${mx+s},${my+s*0.62} M${mx+s},${my-s*0.62} L${mx-s},${my+s*0.62}"
-      stroke="${pal.mark}" stroke-width="${Math.max(1.4,w*0.042)}" stroke-linecap="round"/>`;
+    // 木口の十字切れ込み: 上面の軸（辺と平行）に沿った溝＋下縁の受光
+    const mx=cx,my=ty+hh,ax=hw*0.37,ay=hh*0.37;
+    const d=`M${mx-ax},${my-ay} L${mx+ax},${my+ay} M${mx+ax},${my-ay} L${mx-ax},${my+ay}`;
+    mark=`<path d="${d}" transform="translate(0,${Math.max(1.2,w*0.03)})"
+      stroke="rgba(255,242,214,.4)" stroke-width="${Math.max(1,w*0.026)}"/>
+      <path d="${d}" stroke="rgba(26,14,5,.88)" stroke-width="${Math.max(2.2,w*0.055)}"/>
+      <path d="${d}" stroke="rgba(12,6,2,.7)" stroke-width="${Math.max(1,w*0.025)}"/>`;
   }
   const edge='stroke="rgba(24,14,7,.65)" stroke-width="1.2" stroke-linejoin="round"';
   // オイルの艶帯: 左面に太い帯、右面に細い帯、上面は左上寄りの反射
@@ -2184,10 +2309,10 @@ function titleBoardSlab(cx,cy,w){
   const glossB=[[L[0]+(T[0]-L[0])*0.30,L[1]+(T[1]-L[1])*0.30],[T[0],T[1]],
                 [T[0]+(R[0]-T[0])*0.55,T[1]+(R[1]-T[1])*0.55],[cx,cy]];
   return `<ellipse cx="${cx}" cy="${cy+hh+d+8}" rx="${hw*0.92}" ry="13" fill="rgba(0,0,0,.5)"/>
-    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="#966f36" stroke="rgba(24,14,7,.65)"/>
-    <polygon points="${[B,R,[R[0],R[1]+d],[B[0],B[1]+d]].map(p).join(" ")}" fill="#75552a" stroke="rgba(24,14,7,.65)"/>
-    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="rgba(255,242,212,.14)"/>
-    <polygon points="${[T,R,B,L].map(p).join(" ")}" fill="#c99a52" stroke="rgba(24,14,7,.7)" stroke-width="1.4"/>
+    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="#c69a58" stroke="rgba(24,14,7,.65)"/>
+    <polygon points="${[B,R,[R[0],R[1]+d],[B[0],B[1]+d]].map(p).join(" ")}" fill="#a37c40" stroke="rgba(24,14,7,.65)"/>
+    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="rgba(255,242,212,.20)"/>
+    <polygon points="${[T,R,B,L].map(p).join(" ")}" fill="#e8c078" stroke="rgba(24,14,7,.7)" stroke-width="1.4"/>
     <polygon points="${glossB.map(p).join(" ")}" fill="rgba(255,244,214,.16)"/>${grid}`;
 }
 function titleHeroSVG(){
