@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>SANDAN ― 三段目の面積を競う木のピラー対戦</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=225700">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=225700">
+<link rel="manifest" href="manifest.webmanifest?v=225700">
+<meta name="theme-color" content="#171310">
 <style>
   :root{
     --bg:#171310; --panel:#241c16; --panel2:#2e241b; --ink:#f3e9d7; --muted:#c9b797;
@@ -25,8 +29,8 @@
   .score.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
   .score .who{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
   .chip{width:15px;height:15px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.35)}
-  .chip.red{background:linear-gradient(145deg,#d06a52,var(--red-d))}
-  .chip.light{background:linear-gradient(145deg,#f0d08c,var(--light-d))}
+  .chip.red{background:linear-gradient(145deg,#cf6242,#7c2a1a)}
+  .chip.light{background:linear-gradient(145deg,#f2d18e,#a87c34)}
   .score .total{font-size:24px;font-weight:800;line-height:1.05}
   .score .total small{font-size:12px;color:var(--muted);font-weight:600}
   .score .detail{font-size:11px;color:var(--muted);line-height:1.45}.score .detail span{white-space:nowrap}
@@ -1038,12 +1042,15 @@ function mix3(c1,c2,t){return [lerp(c1[0],c2[0],t),lerp(c1[1],c2[1],t),lerp(c1[2
    盤   = 白木より一段濃いオーク。駒（特に白木）が沈まない明度差を確保。
    light/base/dark は木目の明部・地・晩材、streak は濃い筋、pore は導管の点。 */
 const WOOD_TEX_SIZE = 192; // 駒1セルは画面上57px前後(DPR2で114px)。192で十分に精細で焼き込みも速い
+/* オイルフィニッシュ（2026-12-22 梅田さん指示「質感をもっとオイルフィニッシュのツヤ感を」）:
+   乾いた白木ではなく、オイルが染みて色が沈み・彩度が上がった木。地色を一段濃く深くし、
+   艶帯（下記 sheen / shadeFace）を太く強くして上面・側面に反射感を出す。 */
 const WOOD_MAT = [
-  { name:'red',   light:[216,122, 88], base:[176, 76, 52], dark:[122, 44, 30], streak:[ 96, 32, 22], pore:[ 80, 28, 18] },
-  { name:'light', light:[246,220,164], base:[232,196,128], dark:[196,150, 84], streak:[172,124, 62], pore:[150,104, 50] },
-  { name:'ebony', light:[ 92, 78, 66], base:[ 62, 52, 44], dark:[ 38, 32, 27], streak:[ 24, 20, 17], pore:[ 16, 13, 11] },
-  { name:'board', light:[224,186,120], base:[204,160, 94], dark:[164,118, 62], streak:[142, 98, 48], pore:[124, 84, 40] },
-  { name:'table', light:[ 74, 56, 40], base:[ 52, 39, 28], dark:[ 34, 25, 18], streak:[ 24, 17, 12], pore:[ 18, 13,  9] },
+  { name:'red',   light:[224,120, 80], base:[170, 64, 40], dark:[114, 36, 24], streak:[ 86, 24, 16], pore:[ 70, 20, 13] },
+  { name:'light', light:[248,222,158], base:[230,186,110], dark:[188,136, 68], streak:[158,106, 46], pore:[138, 90, 38] },
+  { name:'ebony', light:[106, 86, 64], base:[ 68, 53, 40], dark:[ 39, 30, 23], streak:[ 25, 19, 14], pore:[ 17, 13, 10] },
+  { name:'board', light:[232,188,112], base:[202,150, 82], dark:[154,106, 52], streak:[128, 84, 38], pore:[110, 70, 32] },
+  { name:'table', light:[ 78, 58, 40], base:[ 54, 40, 28], dark:[ 35, 25, 17], streak:[ 24, 17, 11], pore:[ 18, 13,  9] },
 ];
 
 /* ---------- 側面木目（柾目〜板目）を焼く ----------
@@ -1069,10 +1076,10 @@ function bakeSideGrain(mat, seed, size){
       // 繊維方向の濃淡ムラ（長く伸びる）
       const streak = fbm(u*26, v*2.2, seed+7, 3);
       const mottle = fbm(u*5, v*5, seed+13, 3);
-      let col = mix3(mat.dark, mat.light, clamp01(0.18 + g*0.82));
-      col = mix3(col, mat.base, 0.45);
-      col = mix3(col, mat.streak, clamp01((streak-0.62)*2.2)*0.40);
-      const lum = 0.92 + mottle*0.16;
+      let col = mix3(mat.dark, mat.light, clamp01(0.16 + g*0.84));
+      col = mix3(col, mat.base, 0.38);
+      col = mix3(col, mat.streak, clamp01((streak-0.60)*2.2)*0.46);
+      const lum = 0.90 + mottle*0.20;
       // 導管（細長い点々）
       const pore = hash2(Math.floor(x/2), Math.floor(y/4), seed+29);
       const poreK = pore>0.965 ? 0.80 : 1;
@@ -1084,12 +1091,16 @@ function bakeSideGrain(mat, seed, size){
     }
   }
   c.putImageData(img,0,0);
-  // ワニスの艶: 繊維方向に沿った柔らかい帯を1本焼き込む（毎フレームのグラデーション不要）
+  // オイルの艶: 繊維方向に沿った太い艶帯＋その芯の明るい筋を焼き込む
+  // （毎フレームのグラデーション不要。帯が太いほど「濡れた木」の反射に見える）
   const sheen = c.createLinearGradient(0,0,size,0);
-  sheen.addColorStop(0.00,'rgba(255,244,220,0)');
-  sheen.addColorStop(0.30,'rgba(255,244,220,0.10)');
-  sheen.addColorStop(0.46,'rgba(255,244,220,0.02)');
-  sheen.addColorStop(1.00,'rgba(60,30,10,0.10)');
+  sheen.addColorStop(0.00,'rgba(46,22,8,0.14)');
+  sheen.addColorStop(0.14,'rgba(255,240,208,0.05)');
+  sheen.addColorStop(0.30,'rgba(255,240,208,0.24)');
+  sheen.addColorStop(0.42,'rgba(255,246,224,0.13)');
+  sheen.addColorStop(0.58,'rgba(255,240,208,0.03)');
+  sheen.addColorStop(0.78,'rgba(255,240,208,0.08)');
+  sheen.addColorStop(1.00,'rgba(46,22,8,0.18)');
   c.fillStyle = sheen; c.fillRect(0,0,size,size);
   return cv;
 }
@@ -1129,11 +1140,18 @@ function bakeEndGrain(mat, seed, size){
   // 髄の点
   c.fillStyle = `rgba(${mat.streak[0]},${mat.streak[1]},${mat.streak[2]},0.8)`;
   c.beginPath(); c.arc(px*size, py*size, size*0.012, 0, Math.PI*2); c.fill();
-  // 上面の艶（左上寄りの柔らかい光）
-  const sheen = c.createRadialGradient(size*0.34,size*0.30,size*0.05, size*0.5,size*0.5,size*0.75);
-  sheen.addColorStop(0,'rgba(255,246,224,0.13)');
-  sheen.addColorStop(1,'rgba(60,30,10,0.08)');
+  // 上面の艶: 左上寄りの反射光を強くし、斜めの艶帯を重ねる（オイル仕上げの上面反射）
+  const sheen = c.createRadialGradient(size*0.32,size*0.28,size*0.04, size*0.5,size*0.5,size*0.78);
+  sheen.addColorStop(0,'rgba(255,248,228,0.30)');
+  sheen.addColorStop(0.45,'rgba(255,244,216,0.10)');
+  sheen.addColorStop(1,'rgba(52,26,10,0.14)');
   c.fillStyle = sheen; c.fillRect(0,0,size,size);
+  const band = c.createLinearGradient(0,0,size,size);
+  band.addColorStop(0.08,'rgba(255,248,228,0)');
+  band.addColorStop(0.30,'rgba(255,248,228,0.16)');
+  band.addColorStop(0.46,'rgba(255,248,228,0.02)');
+  band.addColorStop(0.72,'rgba(255,248,228,0)');
+  c.fillStyle = band; c.fillRect(0,0,size,size);
   return cv;
 }
 
@@ -1150,7 +1168,7 @@ function bakeBoardTop(size, sideA){
   const B = w => (w-org)/span*size;         // 盤座標 → テクスチャpx
   // リム（枠）: 一段濃く、木目は横方向
   c.drawImage(sideA, 0, 0, size, size);
-  c.fillStyle = 'rgba(84,50,20,0.34)'; c.fillRect(0,0,size,size);
+  c.fillStyle = 'rgba(84,50,20,0.28)'; c.fillRect(0,0,size,size);
   // マス
   for(let y=0;y<4;y++) for(let x=0;x<4;x++){
     const x0=B(x), y0=B(y), w=B(x+1)-x0;
@@ -1171,7 +1189,7 @@ function bakeBoardTop(size, sideA){
     c.fillStyle='rgba(66,38,14,0.85)';
     c.fillRect(p-1.6, B(0), 3.2, B(4)-B(0));
     c.fillRect(B(0), p-1.6, B(4)-B(0), 3.2);
-    c.fillStyle='rgba(255,238,200,0.28)';
+    c.fillStyle='rgba(255,238,200,0.40)';
     c.fillRect(p+1.6, B(0), 1.4, B(4)-B(0));
     c.fillRect(B(0), p+1.6, B(4)-B(0), 1.4);
   }
@@ -1221,24 +1239,34 @@ const FULL_SRC = {x:0,y:0,w:WOOD_TEX_SIZE,h:WOOD_TEX_SIZE};
 function shadeFace(pts, kind, n){
   // 光源は画面左上・手前固定。回転に伴い面の明暗が自然に移る。
   let bright;
-  if(kind==='top') bright = 1.04;
+  if(kind==='top') bright = 1.10;
   else{
     const s=Math.sin(yaw), c=Math.cos(yaw);
     const nxView = n[0]*c - n[1]*s;        // 画面横方向の法線成分（左向きが負）
     const facing = n[0]*s + n[1]*c;        // 手前向き成分
-    bright = 0.84 - 0.26*nxView + 0.08*facing;
+    bright = 0.82 - 0.30*nxView + 0.10*facing;
   }
   polyPath(pts);
   if(bright<1){ ctx.fillStyle=`rgba(26,12,4,${((1-bright)*0.62).toFixed(3)})`; ctx.fill(); }
-  else if(bright>1){ ctx.fillStyle=`rgba(255,244,218,${((bright-1)*0.55).toFixed(3)})`; ctx.fill(); }
-  // 艶の帯（側面のみ、左上からの斜め光）
-  if(kind!=='top'){
-    const cx=pts.reduce((a,p)=>a+p.sx,0)/4, cy=pts.reduce((a,p)=>a+p.sy,0)/4;
-    const r=Math.max(18, Math.hypot(pts[2].sx-pts[0].sx, pts[2].sy-pts[0].sy)*0.75);
+  else if(bright>1){ ctx.fillStyle=`rgba(255,244,218,${((bright-1)*0.70).toFixed(3)})`; ctx.fill(); }
+  // オイルの艶（画面固定の光。盤を回しても反射は画面側に残る）
+  const cx=pts.reduce((a,p)=>a+p.sx,0)/4, cy=pts.reduce((a,p)=>a+p.sy,0)/4;
+  const r=Math.max(18, Math.hypot(pts[2].sx-pts[0].sx, pts[2].sy-pts[0].sy)*0.75);
+  if(kind==='top'){
+    // 上面の反射: 左上から斜めに走る太い艶帯
+    const g=ctx.createLinearGradient(cx-r*0.8, cy-r*0.8, cx+r*0.8, cy+r*0.8);
+    g.addColorStop(0,'rgba(255,248,228,0.24)');
+    g.addColorStop(0.38,'rgba(255,248,228,0.06)');
+    g.addColorStop(0.62,'rgba(255,248,228,0)');
+    g.addColorStop(1,'rgba(52,26,10,0.08)');
+    polyPath(pts); ctx.fillStyle=g; ctx.fill();
+  }else{
+    // 側面の艶帯: 太く・強く、芯を残す
     const g=ctx.createLinearGradient(cx-r*0.7, cy-r*0.7, cx+r*0.7, cy+r*0.7);
-    g.addColorStop(0,'rgba(255,246,224,0.13)');
-    g.addColorStop(0.45,'rgba(255,246,224,0)');
-    g.addColorStop(1,'rgba(30,14,4,0.10)');
+    g.addColorStop(0,'rgba(255,246,224,0.24)');
+    g.addColorStop(0.30,'rgba(255,246,224,0.10)');
+    g.addColorStop(0.58,'rgba(255,246,224,0)');
+    g.addColorStop(1,'rgba(30,14,4,0.14)');
     polyPath(pts); ctx.fillStyle=g; ctx.fill();
   }
 }
@@ -1251,10 +1279,10 @@ function bevelEdges(pts, seamAlpha){
     const mx=(a.sx+b.sx)/2, my=(a.sy+b.sy)/2;
     const above = my < cy-1, below = my > cy+1;
     const t=0.055;
-    ctx.strokeStyle = above ? 'rgba(255,242,214,0.38)'
-                    : below ? 'rgba(34,17,6,0.34)'
-                    : 'rgba(255,242,214,0.13)';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = above ? 'rgba(255,244,218,0.55)'
+                    : below ? 'rgba(34,17,6,0.36)'
+                    : 'rgba(255,244,218,0.22)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(lerp(a.sx,cx,t), lerp(a.sy,cy,t));
     ctx.lineTo(lerp(b.sx,cx,t), lerp(b.sy,cy,t));
@@ -1388,11 +1416,12 @@ function drawSlabSideWood(pts){
   ctx.save(); polyPath(pts); ctx.clip();
   // 長手（横方向）に木目。pts: 0,1=下辺 2,3=上辺
   drawTexQuad(tex, pts[3], pts[0], pts[2], {x:0,y:30,w:WOOD_TEX_SIZE,h:90});
-  ctx.fillStyle='rgba(46,24,8,0.30)'; polyPath(pts); ctx.fill();
+  ctx.fillStyle='rgba(46,24,8,0.24)'; polyPath(pts); ctx.fill();
   const g=ctx.createLinearGradient(0,Math.min(pts[2].sy,pts[3].sy),0,Math.max(pts[0].sy,pts[1].sy));
-  g.addColorStop(0,'rgba(255,240,205,0.16)');
-  g.addColorStop(0.25,'rgba(255,240,205,0)');
-  g.addColorStop(1,'rgba(16,8,2,0.42)');
+  g.addColorStop(0,'rgba(255,242,212,0.34)');
+  g.addColorStop(0.22,'rgba(255,242,212,0.08)');
+  g.addColorStop(0.55,'rgba(255,242,212,0)');
+  g.addColorStop(1,'rgba(16,8,2,0.44)');
   polyPath(pts); ctx.fillStyle=g; ctx.fill();
   ctx.restore();
   polyPath(pts); ctx.strokeStyle='rgba(38,20,9,0.65)'; ctx.lineWidth=1; ctx.stroke();
@@ -1401,6 +1430,14 @@ function drawBoardTopWood(rimPts, firstMove, innerCells){
   bakeWoodTextures();
   ctx.save(); polyPath(rimPts); ctx.clip();
   drawTexQuad(WOOD_TEX.boardTop, rimPts[0], rimPts[1], rimPts[3], {x:0,y:0,w:512,h:512});
+  // 盤上面の反射（画面固定）: 奥側が明るく、手前に向けて沈むオイルの艶
+  const ys=rimPts.map(p=>p.sy);
+  const g=ctx.createLinearGradient(0,Math.min(...ys),0,Math.max(...ys));
+  g.addColorStop(0,'rgba(255,244,214,0.20)');
+  g.addColorStop(0.42,'rgba(255,244,214,0.04)');
+  g.addColorStop(0.75,'rgba(255,244,214,0)');
+  g.addColorStop(1,'rgba(44,22,8,0.12)');
+  polyPath(rimPts); ctx.fillStyle=g; ctx.fill();
   ctx.restore();
   polyPath(rimPts); ctx.strokeStyle='rgba(38,20,9,0.7)'; ctx.lineWidth=1; ctx.stroke();
   if(firstMove && innerCells){
@@ -1483,8 +1520,16 @@ function draw(){
   ctx.clearRect(0,0,W,H);
   // soft shadow
   const c0=project(2,2,0);
-  ctx.fillStyle='rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(c0.sx, c0.sy+Math.min(W,H)*0.30, Math.min(W,H)*0.42, Math.min(W,H)*0.10, 0, 0, Math.PI*2); ctx.fill();
+  const shR=Math.min(W,H)*0.44;
+  ctx.save();
+  ctx.translate(c0.sx, c0.sy+Math.min(W,H)*0.30); ctx.scale(1,0.24);
+  const shG=ctx.createRadialGradient(0,0,shR*0.25,0,0,shR);
+  shG.addColorStop(0,'rgba(0,0,0,0.42)');
+  shG.addColorStop(0.72,'rgba(0,0,0,0.26)');
+  shG.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shG;
+  ctx.beginPath(); ctx.arc(0,0,shR,0,Math.PI*2); ctx.fill();
+  ctx.restore();
 
   const items=[]; // {depth, z, render}
   hitFaces=[];
@@ -2070,10 +2115,10 @@ $('resultmenu').onclick=()=>{
 
 /* ---------- title hero (design-title-icon/mock.html heroA, A案) ---------- */
 let titleUid=0;
-const TITLE_PAL={
-  red:  {top:"#c85f45",left:"#a5442f",right:"#7e2f21",grain:"rgba(70,22,12,.35)",mark:"#f6e7c8"},
-  maple:{top:"#eec98c",left:"#dcb26c",right:"#b98a3e",grain:"rgba(122,84,30,.38)",mark:"#5a3d16"},
-  black:{top:"#3d2f24",left:"#2b2018",right:"#1a130e",grain:"rgba(220,180,120,.20)",mark:"#f2c14e"}
+const TITLE_PAL={ // オイルフィニッシュに合わせて深く・濃く（本体 WOOD_MAT と同系統）
+  red:  {top:"#c65a3c",left:"#a83e28",right:"#7c2a1a",grain:"rgba(70,22,12,.42)",mark:"#f6e7c8"},
+  maple:{top:"#f2d18e",left:"#e0b264",right:"#a87c34",grain:"rgba(122,84,30,.44)",mark:"#5a3d16"},
+  black:{top:"#4a3828",left:"#33261a",right:"#1e150e",grain:"rgba(220,180,120,.26)",mark:"#f2c14e"}
 };
 function titlePrism(cx,ty,w,h,pal,opts){
   opts=opts||{}; const hw=w/2, hh=w*0.29, id="tc"+(++titleUid);
@@ -2109,12 +2154,22 @@ function titlePrism(cx,ty,w,h,pal,opts){
       stroke="${pal.mark}" stroke-width="${Math.max(1.4,w*0.042)}" stroke-linecap="round"/>`;
   }
   const edge='stroke="rgba(24,14,7,.65)" stroke-width="1.2" stroke-linejoin="round"';
+  // オイルの艶帯: 左面に太い帯、右面に細い帯、上面は左上寄りの反射
+  const bandL=[[L[0]+(C[0]-L[0])*0.16,L[1]+(C[1]-L[1])*0.16],[L[0]+(C[0]-L[0])*0.52,L[1]+(C[1]-L[1])*0.52]];
+  const glossL=[bandL[0],bandL[1],[bandL[1][0],bandL[1][1]+h],[bandL[0][0],bandL[0][1]+h]];
+  const bandR=[[C[0]+(R[0]-C[0])*0.10,C[1]+(R[1]-C[1])*0.10],[C[0]+(R[0]-C[0])*0.34,C[1]+(R[1]-C[1])*0.34]];
+  const glossR=[bandR[0],bandR[1],[bandR[1][0],bandR[1][1]+h],[bandR[0][0],bandR[0][1]+h]];
+  const glossT=[[cx-hw*0.72,ty+hh*0.72],[cx-hw*0.08,ty+hh*0.10],[cx+hw*0.34,ty+hh*0.52],[cx-hw*0.30,ty+hh*1.14]];
   return `<clipPath id="${id}"><polygon points="${left.map(p).join(" ")}"/><polygon points="${right.map(p).join(" ")}"/></clipPath>
+    <clipPath id="${id}t"><polygon points="${top.map(p).join(" ")}"/></clipPath>
     <polygon points="${left.map(p).join(" ")}" fill="${pal.left}" ${edge}/>
     <polygon points="${right.map(p).join(" ")}" fill="${pal.right}" ${edge}/>
     <g clip-path="url(#${id})">${grain}${segs}
-      <polygon points="${left.map(p).join(" ")}" fill="rgba(255,236,200,.07)"/></g>
-    <polygon points="${top.map(p).join(" ")}" fill="${pal.top}" ${edge}/>${rings}${mark}`;
+      <polygon points="${left.map(p).join(" ")}" fill="rgba(255,236,200,.10)"/>
+      <polygon points="${glossL.map(p).join(" ")}" fill="rgba(255,244,218,.20)"/>
+      <polygon points="${glossR.map(p).join(" ")}" fill="rgba(255,244,218,.10)"/></g>
+    <polygon points="${top.map(p).join(" ")}" fill="${pal.top}" ${edge}/>
+    <g clip-path="url(#${id}t)"><polygon points="${glossT.map(p).join(" ")}" fill="rgba(255,248,228,.22)"/></g>${rings}${mark}`;
 }
 function titleBoardSlab(cx,cy,w){
   const hw=w/2,hh=w*0.29,d=13;
@@ -2126,10 +2181,14 @@ function titleBoardSlab(cx,cy,w){
     grid+=`<path d="M${L[0]+(T[0]-L[0])*t},${L[1]+(T[1]-L[1])*t} L${B[0]+(R[0]-B[0])*t},${B[1]+(R[1]-B[1])*t}" stroke="rgba(70,44,18,.45)" stroke-width="1.3"/>`;
     grid+=`<path d="M${T[0]+(R[0]-T[0])*t},${T[1]+(R[1]-T[1])*t} L${L[0]+(B[0]-L[0])*t},${L[1]+(B[1]-L[1])*t}" stroke="rgba(70,44,18,.45)" stroke-width="1.3"/>`;
   }
+  const glossB=[[L[0]+(T[0]-L[0])*0.30,L[1]+(T[1]-L[1])*0.30],[T[0],T[1]],
+                [T[0]+(R[0]-T[0])*0.55,T[1]+(R[1]-T[1])*0.55],[cx,cy]];
   return `<ellipse cx="${cx}" cy="${cy+hh+d+8}" rx="${hw*0.92}" ry="13" fill="rgba(0,0,0,.5)"/>
-    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="#8a6535" stroke="rgba(24,14,7,.65)"/>
-    <polygon points="${[B,R,[R[0],R[1]+d],[B[0],B[1]+d]].map(p).join(" ")}" fill="#6d4e27" stroke="rgba(24,14,7,.65)"/>
-    <polygon points="${[T,R,B,L].map(p).join(" ")}" fill="#c49a5e" stroke="rgba(24,14,7,.7)" stroke-width="1.4"/>${grid}`;
+    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="#966f36" stroke="rgba(24,14,7,.65)"/>
+    <polygon points="${[B,R,[R[0],R[1]+d],[B[0],B[1]+d]].map(p).join(" ")}" fill="#75552a" stroke="rgba(24,14,7,.65)"/>
+    <polygon points="${[L,B,[B[0],B[1]+d],[L[0],L[1]+d]].map(p).join(" ")}" fill="rgba(255,242,212,.14)"/>
+    <polygon points="${[T,R,B,L].map(p).join(" ")}" fill="#c99a52" stroke="rgba(24,14,7,.7)" stroke-width="1.4"/>
+    <polygon points="${glossB.map(p).join(" ")}" fill="rgba(255,244,214,.16)"/>${grid}`;
 }
 function titleHeroSVG(){
   return `<svg width="330" height="212" viewBox="0 0 330 212">
