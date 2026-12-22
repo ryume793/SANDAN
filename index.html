@@ -188,6 +188,10 @@
     box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,220,.8)}
   .titlecard #continuebtn{margin-top:9px;min-height:44px}
   .t-credit{margin-top:12px;text-align:center;font-size:10px;letter-spacing:.28em;text-indent:.28em;color:#8a795f}
+  .t-foot{margin-top:9px;text-align:center;font-size:11px;line-height:1.65;color:var(--muted);font-weight:700}
+  .t-foot a{color:var(--gold)}
+  .t-foot button{padding:3px 11px;min-height:28px;border-radius:999px;border:1px solid var(--line);background:rgba(46,36,27,.72);color:var(--ink);font-weight:800;cursor:pointer;font-family:inherit;font-size:11px}
+  .t-redeem{font-size:10px;color:#8a795f}
   @media (max-height:640px){
     .titlecard{padding:20px 24px 12px}
     .t-logo{font-size:38px;margin-top:6px}
@@ -201,6 +205,7 @@
     .titlecard #startbtn{margin-top:10px;padding:12px;font-size:17px}
     .titlecard #continuebtn{margin-top:7px;padding:8px}
     .t-credit{display:none}
+    .t-foot{margin-top:6px;font-size:10px;line-height:1.5}
   }
   /* 横向き短辺: ヒーローを消し、モード3列＋オプション1行で1画面に収める
      （844×390で「つづける」表示時もスクロールなし。それより小さい横向きはスクロール可） */
@@ -263,7 +268,7 @@
     <button id="menu">メニュー</button>
   </div>
 
-  <footer>ryuichi umeda ・ <a href="https://muse.ai" target="_blank" rel="noopener">made with Muse</a></footer>
+  <footer>ryuichi umeda ・ <span id="countTx2">遊んだ人数 --</span> ・ <a href="mailto:november11@muse.ai?subject=SANDAN">お問い合わせ</a> ・ <a href="https://muse.ai" target="_blank" rel="noopener">made with Muse</a></footer>
 </div>
 
 <div class="overlay titleov" id="menuov">
@@ -297,6 +302,7 @@
     <button id="startbtn">はじめる</button>
     <button class="closebtn" id="continuebtn" style="display:none">つづける</button>
     <div class="t-credit">4×4 BOARD ・ HEIGHT 3 ・ 2 PLAYERS</div>
+    <div class="t-foot"><span id="countTx">遊んだ人数 --</span> ・ <a href="mailto:november11@muse.ai?subject=SANDAN">お問い合わせ</a> ・ 招待コード <b>QAKRNR</b> <button type="button" id="inviteCopy">コピー</button><br><span class="t-redeem">made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a>／Settings &gt; Redeem tokenで48時間以内</span></div>
   </div>
 </div>
 
@@ -2332,6 +2338,23 @@ applyTableBackground($('stage'));
 resize();
 refresh();
 requestAnimationFrame(animate);
+
+/* ===== 遊んだ人数カウンター（標準装備・キー sandan） ===== */
+(function(){
+  const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+  const show=n=>{ if(typeof n==='number'&&isFinite(n)){
+    const t='遊んだ人数 '+Math.floor(n).toLocaleString('ja-JP');
+    const a=document.getElementById('countTx'), b=document.getElementById('countTx2');
+    if(a)a.textContent=t; if(b)b.textContent=t; } };
+  const call=fn=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_app:'sandan'})}).then(r=>{ if(!r.ok)throw new Error(r.status); return r.json(); });
+  call('app_hit').then(show).catch(()=>call('app_get').then(show).catch(()=>{}));
+  const btn=document.getElementById('inviteCopy');
+  if(btn) btn.onclick=async()=>{ try{ await navigator.clipboard.writeText('QAKRNR'); btn.textContent='コピーした！'; }
+    catch(e){ btn.textContent='QAKRNR'; }
+    setTimeout(()=>{ btn.textContent='コピー'; },1600); };
+})();
 </script>
 </body>
 </html>
