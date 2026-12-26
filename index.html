@@ -892,7 +892,7 @@ function startBgm() {
 
 /* ---------- SE ---------- */
 function knock(big) {
-  if (!AC || !soundOn) return;
+  if (!AC || !soundOn || document.hidden) return;
   const t = AC.currentTime;
   // 木の胴鳴り（従来の音程を維持し、ノイズだけ少し丸める）
   const body = envGain(t, big ? 0.22 : 0.25, 0.20, 0.004);
@@ -912,6 +912,20 @@ function knock(big) {
 }
 function clickSnd() {
   if (AC && soundOn) tone(540, AC.currentTime, 0.07, 0.04, 'triangle');
+}
+// 得点コイン：入ったポイント数だけ、短い金属音を1音ずつ数えられる間隔で鳴らす。
+// 音程は少しずつ上げ、赤はやや左・白木はやや右に寄せて、どちらの得点かも分かるようにする。
+function coinSnd(points, player) {
+  if (!AC || !soundOn || document.hidden || !Number.isFinite(points)) return;
+  const n = Math.floor(points);
+  if (n <= 0) return;
+  const scale = [86, 88, 91, 93, 95, 98, 100, 103]; // D6 E6 G6 A6 B6 D7...
+  const start = AC.currentTime + 0.08; // 木のノックの直後から
+  const pan = player === 0 ? -0.15 : 0.15;
+  for (let i = 0; i < n; i++) {
+    const midi = scale[Math.min(i, scale.length - 1)];
+    bell(midiHz(midi), start + i * 0.12, 0.034, 0.55, pan);
+  }
 }
 
 /* ---------- 勝利ベル ---------- */
@@ -939,7 +953,7 @@ function bell(freq, t0, vol, dur, pan) {
   });
 }
 function winSnd(isDraw) {
-  if (!AC || !soundOn) return;
+  if (!AC || !soundOn || document.hidden) return;
   const t = AC.currentTime + 0.22;   // BGMのフェードアウトと入れ替わる間
   // 木のノックと地続きの低音（D3）を薄く敷く
   const ground = envGain(t, 0.05, 1.4, 0.01);
@@ -1912,11 +1926,14 @@ function fixSelLen(){
 }
 function doMove(p){
   busy=true;
+  const scoreBefore=SANDAN.score(state).total[p.player];
   history.push(state);
   state=SANDAN.applyMove(state,p);
+  const gained=SANDAN.score(state).total[p.player]-scoreBefore;
   lastPlacement=p; dropAnim=1;
   clearCandidates();
   knock(p.len===3);
+  if(gained>0) coinSnd(gained,p.player);
   fixSelLen();
   refresh();
   scheduleAdvance(380);
